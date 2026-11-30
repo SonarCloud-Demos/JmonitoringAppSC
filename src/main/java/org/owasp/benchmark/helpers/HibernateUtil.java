@@ -46,9 +46,11 @@ public class HibernateUtil {
 
     public HibernateUtil(boolean classic) {
         java.util.logging.Logger.getLogger("org.hibernate").setLevel(Level.OFF);
+        String password = System.getProperty("database.password", "");
         Configuration configuration = new Configuration();
 
         configuration.configure("hibernate.cfg.xml");
+        configuration.setProperty("hibernate.connection.password", password);
 
         /* HB4 Conf
          * serviceRegistry = new StandardServiceRegistryBuilder().applySettings(
@@ -71,7 +73,7 @@ public class HibernateUtil {
             Class.forName("org.hsqldb.jdbcDriver");
             //			System.out.println("Driver Loaded.");
             String url = "jdbc:hsqldb:benchmarkDataBase;sql.enforce_size=false";
-            conn = DriverManager.getConnection(url, "sa", "");
+            conn = DriverManager.getConnection(url, "sa", password);
             //			System.out.println("Got Connection.");
             st = conn.createStatement();
         } catch (SQLException | ClassNotFoundException e) {
