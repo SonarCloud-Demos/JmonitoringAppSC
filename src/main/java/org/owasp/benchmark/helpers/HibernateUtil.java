@@ -71,7 +71,8 @@ public class HibernateUtil {
             Class.forName("org.hsqldb.jdbcDriver");
             //			System.out.println("Driver Loaded.");
             String url = "jdbc:hsqldb:benchmarkDataBase;sql.enforce_size=false";
-            conn = DriverManager.getConnection(url, "sa", "");
+            String password = System.getProperty("database.password", "");
+            conn = DriverManager.getConnection(url, "sa", password);
             //			System.out.println("Got Connection.");
             st = conn.createStatement();
         } catch (SQLException | ClassNotFoundException e) {
