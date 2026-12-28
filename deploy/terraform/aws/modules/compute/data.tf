@@ -13,3 +13,5 @@ data "aws_ami" "ubuntu_ami" {
 
   owners = ["099720109477"] # Canonical
 }
+
+data "aws_caller_identity" "current" {}
