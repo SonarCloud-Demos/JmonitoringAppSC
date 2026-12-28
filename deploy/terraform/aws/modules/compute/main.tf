@@ -43,7 +43,7 @@ resource "aws_iam_policy" "km_ssm_secrets_policy" {
             "Sid": "KaiMonkeySSMSecretsPolicyGet",
             "Effect": "Allow",
             "Action": "secretsmanager:GetSecretValue",
-            "Resource": "*"
+            "Resource": "arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:km-${var.environment}/*"
         },
         {
             "Sid": "KaiMonkeySSMSecretsPolicyGetDecrypt",
