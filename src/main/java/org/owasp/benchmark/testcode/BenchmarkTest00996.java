@@ -65,12 +65,32 @@ public class BenchmarkTest00996 extends HttpServlet {
 
         String bar = new Test().doSomething(request, param);
 
-        String sql = "{call " + bar + "}";
+        String sql = "{call verifyUserPassword(?, ?)}";
+
+        String argsPart = bar;
+        int openParen = bar.indexOf('(');
+        int closeParen = bar.lastIndexOf(')');
+        if (openParen >= 0 && closeParen > openParen) {
+            argsPart = bar.substring(openParen + 1, closeParen);
+        }
+
+        String username;
+        String password;
+        int commaIndex = argsPart.indexOf(',');
+        if (commaIndex >= 0) {
+            username = stripQuotes(argsPart.substring(0, commaIndex).trim());
+            password = stripQuotes(argsPart.substring(commaIndex + 1).trim());
+        } else {
+            username = stripQuotes(argsPart.trim());
+            password = "";
+        }
 
         try {
             java.sql.Connection connection =
                     org.owasp.benchmark.helpers.DatabaseHelper.getSqlConnection();
             java.sql.CallableStatement statement = connection.prepareCall(sql);
+            statement.setString(1, username);
+            statement.setString(2, password);
             java.sql.ResultSet rs = statement.executeQuery();
             org.owasp.benchmark.helpers.DatabaseHelper.printResults(rs, sql, response);
 
@@ -81,6 +101,15 @@ public class BenchmarkTest00996 extends HttpServlet {
             } else throw new ServletException(e);
         }
     } // end doPost
+
+    private static String stripQuotes(String value) {
+        if (value.length() >= 2
+                && value.charAt(0) == '\''
+                && value.charAt(value.length() - 1) == '\'') {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
 
     private class Test {
 
